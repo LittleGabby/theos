@@ -1,0 +1,29 @@
+name: Build IPA
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack the project
+        run: unzip -oq ImpossibleJump-HyperHLE.zip
+      - name: Test that every level can be finished
+        working-directory: ImpossibleJump
+        run: |
+          cc -O2 -Isrc tools/solve.c src/game.c -lm -o /tmp/solve
+          /tmp/solve Resources 3
+      - name: Install Theos, toolchain and SDK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fakeroot rsync libtinfo5 libxml2 zip xz-utils
+          git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
+          mkdir -p "$HOME/theos/toolchain" "$HOME/theos/sdks"
+          curl -fL https://github.com/L1ghtmann/llvm-project/releases/latest/download/iOSToolchain-x86_64.tar.xz | tar -xJ -C "$HOME/theos/toolchain"
+          curl -fL https://github.com/theos/sdks/releases/latest/download/iPhoneOS10.3.sdk.tar.xz | tar -xJ -C "$HOME/theos/sdks"
+      - name: Build
+        working-directory: ImpossibleJump
+        run: THEOS="$HOME/theos" sh build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ImpossibleJump-ipa
+          path: ImpossibleJump/packages/*.ipa
