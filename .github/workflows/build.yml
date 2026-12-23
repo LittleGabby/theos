@@ -20,6 +20,11 @@ jobs:
           mkdir -p "$HOME/theos/toolchain" "$HOME/theos/sdks"
           curl -fL https://github.com/L1ghtmann/llvm-project/releases/latest/download/iOSToolchain-x86_64.tar.xz | tar -xJ -C "$HOME/theos/toolchain"
           curl -fL https://github.com/theos/sdks/releases/latest/download/iPhoneOS10.3.sdk.tar.xz | tar -xJ -C "$HOME/theos/sdks"
+      - name: Get cocos2d 1.1
+        working-directory: ImpossibleJump
+        run: |
+          rm -rf cocos2d-src
+          git clone --depth 1 --branch release-1.1 https://github.com/cocos2d/cocos2d-iphone-classic.git cocos2d-src
       - name: Build
         working-directory: ImpossibleJump
         run: THEOS="$HOME/theos" sh build.sh
